@@ -2,9 +2,28 @@ import { useEffect, useRef } from 'react';
 import { AccessibilityInfo, Animated, StyleSheet, Text, View } from 'react-native';
 import { useTheme, fonts } from '../theme';
 
-function splitQuotes(text) {
-  const parts = text.split(/("[^"]+")/g);
-  return parts.filter((p) => p.length > 0);
+const HEB_LETTER = /[\u05D0-\u05EA]/;
+
+// A " between two Hebrew letters (רש"י, חז"ל, הקב"ה) is an abbreviation mark, not a quote.
+function splitPesukim(text) {
+  const segs = [];
+  let last = 0;
+  let openAt = -1;
+  for (let i = 0; i < text.length; i++) {
+    if (text[i] !== '"') continue;
+    const prev = i > 0 ? text[i - 1] : '';
+    const next = i < text.length - 1 ? text[i + 1] : '';
+    if (openAt === -1) {
+      if (!HEB_LETTER.test(prev) && next && !/\s/.test(next)) openAt = i;
+    } else if (!HEB_LETTER.test(next) && prev && !/\s/.test(prev)) {
+      if (openAt > last) segs.push({ t: text.slice(last, openAt), q: false });
+      segs.push({ t: text.slice(openAt, i + 1), q: true });
+      last = i + 1;
+      openAt = -1;
+    }
+  }
+  if (last < text.length) segs.push({ t: text.slice(last), q: false });
+  return segs;
 }
 
 function Paragraph({ text, isFirst, theme, fontScale }) {
@@ -17,8 +36,7 @@ function Paragraph({ text, isFirst, theme, fontScale }) {
       rest = m[2] || '';
     }
   }
-  const restSegments = splitQuotes(rest);
-  const bodySegments = isFirst ? restSegments : splitQuotes(text);
+  const bodySegments = splitPesukim(rest);
 
   return (
     <Text style={[styles.paragraph, { color: theme.ink, fontSize: 19 * fontScale }]}>
@@ -26,10 +44,10 @@ function Paragraph({ text, isFirst, theme, fontScale }) {
         <Text style={[styles.openingWord, { color: theme.gold, fontSize: 19 * fontScale * 1.15 }]}>{firstWord}</Text>
       ) : null}
       {bodySegments.map((seg, i) =>
-        seg.startsWith('"') && seg.endsWith('"') ? (
-          <Text key={i} style={[styles.pasuk, { color: theme.primary, fontSize: 19 * fontScale * 1.03 }]}>{seg}</Text>
+        seg.q ? (
+          <Text key={i} style={[styles.pasuk, { color: theme.primary, fontSize: 19 * fontScale * 1.03 }]}>{seg.t}</Text>
         ) : (
-          <Text key={i}>{seg}</Text>
+          <Text key={i}>{seg.t}</Text>
         )
       )}
     </Text>

@@ -649,26 +649,42 @@
     toastTimer = setTimeout(function(){ toastEl.classList.remove('show'); }, 2600);
   }
 
-  /* renders quoted segments ("...") inside an already-escaped string as
-     styled spans, for pesukim styling */
-  function renderParagraphHTML(escapedText){
-    return escapedText.replace(/&quot;([^&]*?)&quot;/g, function(_, inner){
-      return '<span class="pasuk">&quot;' + inner + '&quot;</span>';
-    });
+  /* Splits text into plain and "quoted" (pasuk) segments. A " between two
+     Hebrew letters (רש"י, חז"ל, הקב"ה) is an abbreviation mark, not a quote. */
+  var HEB_LETTER = /[\u05D0-\u05EA]/;
+  function splitPesukim(text){
+    var segs = [], last = 0, openAt = -1;
+    for (var i = 0; i < text.length; i++){
+      if (text.charAt(i) !== '"') continue;
+      var prev = i > 0 ? text.charAt(i - 1) : '';
+      var next = i < text.length - 1 ? text.charAt(i + 1) : '';
+      if (openAt === -1){
+        if (!HEB_LETTER.test(prev) && next && !/\s/.test(next)) openAt = i;
+      } else if (!HEB_LETTER.test(next) && prev && !/\s/.test(prev)){
+        if (openAt > last) segs.push({ t: text.slice(last, openAt), q: false });
+        segs.push({ t: text.slice(openAt, i + 1), q: true });
+        last = i + 1;
+        openAt = -1;
+      }
+    }
+    if (last < text.length) segs.push({ t: text.slice(last), q: false });
+    return segs;
+  }
+
+  function pesukimHTML(raw){
+    return splitPesukim(raw).map(function(s){
+      var h = esc(s.t);
+      return s.q ? '<span class="pasuk">' + h + '</span>' : h;
+    }).join('');
   }
 
   function paragraphsToHTML(paragraphs, opening){
     return paragraphs.map(function(p, i){
-      var e = esc(p);
       if (i === 0 && opening){
-        var trimmed = e.replace(/^\s+/, '');
-        var firstSpace = trimmed.indexOf(' ');
-        var firstWord, rest;
-        if (firstSpace === -1){ firstWord = trimmed; rest = ''; }
-        else { firstWord = trimmed.slice(0, firstSpace); rest = trimmed.slice(firstSpace); }
-        return '<p><span class="opening-word">' + firstWord + '</span>' + renderParagraphHTML(rest) + '</p>';
+        var m = p.replace(/^\s+/, '').match(/^(\S+)([\s\S]*)$/);
+        if (m) return '<p><span class="opening-word">' + esc(m[1]) + '</span>' + pesukimHTML(m[2]) + '</p>';
       }
-      return '<p>' + renderParagraphHTML(e) + '</p>';
+      return '<p>' + pesukimHTML(p) + '</p>';
     }).join('<div class="para-sep" aria-hidden="true"><span></span><span></span><span></span></div>');
   }
 
