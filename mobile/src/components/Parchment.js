@@ -54,16 +54,6 @@ function Paragraph({ text, isFirst, theme, fontScale }) {
   );
 }
 
-function Separator({ theme }) {
-  return (
-    <View style={styles.sepRow} accessibilityElementsHidden importantForAccessibility="no">
-      <View style={[styles.sepDot, { backgroundColor: theme.gold }]} />
-      <View style={[styles.sepDot, styles.sepDotMid, { backgroundColor: theme.gold }]} />
-      <View style={[styles.sepDot, { backgroundColor: theme.gold }]} />
-    </View>
-  );
-}
-
 export function Parchment({ paragraphs, fontScale }) {
   const theme = useTheme();
   const anim = useRef(new Animated.Value(0)).current;
@@ -96,7 +86,6 @@ export function Parchment({ paragraphs, fontScale }) {
       {paragraphs.map((p, i) => (
         <View key={i}>
           <Paragraph text={p} isFirst={i === 0} theme={theme} fontScale={fontScale} />
-          {i < paragraphs.length - 1 && <Separator theme={theme} />}
         </View>
       ))}
     </Animated.View>
@@ -126,14 +115,4 @@ const styles = StyleSheet.create({
   pasuk: {
     fontFamily: fonts.reading,
   },
-  sepRow: {
-    flexDirection: 'row',
-    justifyContent: 'center',
-    alignItems: 'center',
-    gap: 6,
-    marginBottom: 16,
-    marginTop: -2,
-  },
-  sepDot: { width: 5, height: 5, borderRadius: 3 },
-  sepDotMid: { marginTop: -3 },
 });

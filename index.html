@@ -436,16 +436,6 @@
     color:var(--color-gold);
     font-size:1.15em;
   }
-  .para-sep{
-    display:flex; justify-content:center; gap:6px;
-    margin:18px 0;
-  }
-  .para-sep span{
-    width:5px; height:5px; border-radius:50%;
-    background:var(--color-gold);
-    display:inline-block;
-  }
-  .para-sep span:nth-child(2){transform:translateY(-3px);}
   .drasha-text .pasuk{
     font-size:1.05em;
     border-right:2px solid var(--color-primary);
@@ -685,7 +675,7 @@
         if (m) return '<p><span class="opening-word">' + esc(m[1]) + '</span>' + pesukimHTML(m[2]) + '</p>';
       }
       return '<p>' + pesukimHTML(p) + '</p>';
-    }).join('<div class="para-sep" aria-hidden="true"><span></span><span></span><span></span></div>');
+    }).join('');
   }
 
   /* ============ navigation ============ */
