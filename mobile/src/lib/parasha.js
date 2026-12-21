@@ -54,6 +54,10 @@ export function minutesFor(paragraphs) {
   return Math.max(1, Math.round(n / WORDS_PER_MINUTE));
 }
 
+export function durationLabel(minutes) {
+  return (minutes === 1 ? 'כדקה' : `כ-${minutes} דקות`) + ' דיבור';
+}
+
 export function hasAny(entry) {
   return !!(entry && (entry.short || entry.long));
 }

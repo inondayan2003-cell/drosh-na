@@ -531,8 +531,9 @@
   var WORDS_PER_MINUTE = 120;
 
   var HOLIDAY_ORDER = [
-    "ראש השנה","יום כיפור","סוכות","שמחת תורה","חנוכה","ט\"ו בשבט","פורים","פסח",
-    "יום העצמאות","יום הזיכרון","יום ירושלים","ל\"ג בעומר","שבועות","תשעה באב"
+    "ראש השנה","שבת שובה","יום כיפור","סוכות","שמחת תורה","חנוכה","עשרה בטבת","ט\"ו בשבט",
+    "תענית אסתר","פורים","פסח","יום השואה","יום הזיכרון","יום העצמאות","ל\"ג בעומר","יום ירושלים",
+    "שבועות","י\"ז בתמוז","תשעה באב","ט\"ו באב","אלול וסליחות"
   ];
 
   /* Maps the exact Hebrew string Hebcal returns (category "holiday") to a
@@ -546,6 +547,9 @@
      detectHoliday — this app only surfaces days people typically prepare
      a דבר תורה for. */
   var HOLIDAY_MAP = {
+    "שבת שובה": "שבת שובה", "עשרה בטבת": "עשרה בטבת", "תענית אסתר": "תענית אסתר",
+    "צום י\"ז בתמוז": "י\"ז בתמוז", "ט\"ו באב": "ט\"ו באב", "יום השואה": "יום השואה",
+    "ראש חודש אלול": "אלול וסליחות", "סליחות": "אלול וסליחות",
     "ראש השנה": "ראש השנה", "ערב ראש השנה": "ראש השנה", "ראש השנה א'": "ראש השנה", "ראש השנה ב'": "ראש השנה",
     "ערב יום כיפור": "יום כיפור", "יום כיפור": "יום כיפור",
     "ערב סוכות": "סוכות", "סוכות א'": "סוכות",
@@ -604,6 +608,10 @@
     var n = wordCount(paragraphs);
     if (n === 0) return 0;
     return Math.max(1, Math.round(n / WORDS_PER_MINUTE));
+  }
+
+  function durationLabel(minutes){
+    return (minutes === 1 ? 'כדקה' : 'כ-' + minutes + ' דקות') + ' דיבור';
   }
 
   function drashaOf(entry, len){
@@ -918,7 +926,7 @@
         : ' disabled aria-disabled="true"';
       return '<button type="button" class="length-card"' + attrs + '>' +
         '<div class="len-title">' + esc(labelName) + '</div>' +
-        (avail ? '<div class="len-time">כ-' + minutes + ' דקות דיבור</div>' : '<div class="len-caption">' + esc(hint) + '</div>') +
+        (avail ? '<div class="len-time">' + durationLabel(minutes) + '</div>' : '<div class="len-caption">' + esc(hint) + '</div>') +
         '</button>';
     }
 
@@ -960,7 +968,7 @@
       '<div class="reading-header">' +
         '<div class="reading-context">' + esc(context) + ' &middot; ' + (len === 'short' ? 'קצרה' : 'ארוכה') + '</div>' +
         '<h1 class="reading-title">' + esc(drasha.title) + '</h1>' +
-        '<div class="reading-meta">כ-' + minutes + ' דקות דיבור &middot; ' + words + ' מילים</div>' +
+        '<div class="reading-meta">' + durationLabel(minutes) + ' &middot; ' + words + ' מילים</div>' +
       '</div>' +
       '<div class="reading-toolbar">' +
         '<div class="toolbar-group" role="group" aria-label="גודל טקסט">' +
@@ -1197,7 +1205,7 @@
   /* ============ holiday detection ============ */
 
   function resolveHolidayName(rawHebrew){
-    var normalized = rawHebrew.replace(/״/g, '"').replace(/׳/g, "'").trim();
+    var normalized = rawHebrew.replace(/״/g, '"').replace(/׳/g, "'").replace(/^ראש השנה (\d{4}|תש.+)$/, 'ראש השנה').trim();
     return HOLIDAY_MAP[normalized] || null;
   }
 
@@ -1208,14 +1216,14 @@
     end.setDate(end.getDate() + 60);
     var endStr = todayISO(end);
 
-    var url = 'https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&min=on&mod=on&nx=off&mf=off&ss=off&c=off&s=off&i=on&geo=none'
+    var url = 'https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&min=on&mod=on&nx=on&mf=on&ss=on&c=off&s=off&i=on&geo=none'
       + '&start=' + start + '&end=' + endStr;
 
     fetch(url).then(function(res){
       if (!res.ok) throw new Error('bad response');
       return res.json();
     }).then(function(json){
-      var items = (json.items || []).filter(function(it){ return it.category === 'holiday'; });
+      var items = (json.items || []).filter(function(it){ return (it.category === 'holiday' || it.category === 'roshchodesh'); });
       items.sort(function(a,b){ return a.date < b.date ? -1 : 1; });
 
       var resolved = null;

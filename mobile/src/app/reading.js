@@ -9,7 +9,7 @@ import { Parchment } from '../components/Parchment';
 import { useToast } from '../context/ToastContext';
 import { useTheme, fonts } from '../theme';
 import { DROSH_DATA } from '../data/droshData';
-import { minutesFor, wordCount, entryFor, titleFor } from '../lib/parasha';
+import { minutesFor, durationLabel, wordCount, entryFor, titleFor } from '../lib/parasha';
 
 export default function ReadingScreen() {
   const theme = useTheme();
@@ -63,7 +63,7 @@ export default function ReadingScreen() {
         </Text>
         <Text accessibilityRole="header" style={[styles.title, { color: theme.ink }]}>{drasha.title}</Text>
         <Text style={[styles.meta, { color: theme.inkSoft }]}>
-          כ-{minutes} דקות דיבור · {words} מילים
+          {durationLabel(minutes)} · {words} מילים
         </Text>
       </View>
 

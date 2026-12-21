@@ -4,7 +4,7 @@ import { Screen, ScreenTitle, Notice } from '../components/Screen';
 import BackRow from '../components/BackRow';
 import { LengthCard } from '../components/Buttons';
 import { DROSH_DATA } from '../data/droshData';
-import { minutesFor, entryFor, titleFor } from '../lib/parasha';
+import { minutesFor, durationLabel, entryFor, titleFor } from '../lib/parasha';
 
 export default function LengthScreen() {
   const router = useRouter();
@@ -26,14 +26,14 @@ export default function LengthScreen() {
       <View style={{ gap: 12 }}>
         <LengthCard
           title="קצרה"
-          timeLabel={short ? `כ-${minutesFor(short.text)} דקות דיבור` : ''}
+          timeLabel={short ? durationLabel(minutesFor(short.text)) : ''}
           caption="הדרשה הזאת עוד לא נוספה למאגר"
           disabled={!short}
           onPress={() => goRead('short')}
         />
         <LengthCard
           title="ארוכה"
-          timeLabel={long ? `כ-${minutesFor(long.text)} דקות דיבור` : ''}
+          timeLabel={long ? durationLabel(minutesFor(long.text)) : ''}
           caption="הדרשה הזאת עוד לא נוספה למאגר"
           disabled={!long}
           onPress={() => goRead('long')}

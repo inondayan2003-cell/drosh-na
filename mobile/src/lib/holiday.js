@@ -1,6 +1,7 @@
 export const HOLIDAY_ORDER = [
-  "ראש השנה", "יום כיפור", "סוכות", "שמחת תורה", "חנוכה", "ט\"ו בשבט", "פורים", "פסח",
-  "יום העצמאות", "יום הזיכרון", "יום ירושלים", "ל\"ג בעומר", "שבועות", "תשעה באב"
+  "ראש השנה","שבת שובה","יום כיפור","סוכות","שמחת תורה","חנוכה","עשרה בטבת","ט\"ו בשבט",
+  "תענית אסתר","פורים","פסח","יום השואה","יום הזיכרון","יום העצמאות","ל\"ג בעומר","יום ירושלים",
+  "שבועות","י\"ז בתמוז","תשעה באב","ט\"ו באב","אלול וסליחות"
 ];
 
 /*
@@ -16,6 +17,9 @@ export const HOLIDAY_ORDER = [
   דבר תורה for.
 */
 export const HOLIDAY_MAP = {
+  "שבת שובה": "שבת שובה", "עשרה בטבת": "עשרה בטבת", "תענית אסתר": "תענית אסתר",
+  "צום י\"ז בתמוז": "י\"ז בתמוז", "ט\"ו באב": "ט\"ו באב", "יום השואה": "יום השואה",
+  "ראש חודש אלול": "אלול וסליחות", "סליחות": "אלול וסליחות",
   "ראש השנה": "ראש השנה", "ערב ראש השנה": "ראש השנה", "ראש השנה א'": "ראש השנה", "ראש השנה ב'": "ראש השנה",
   "ערב יום כיפור": "יום כיפור", "יום כיפור": "יום כיפור",
   "ערב סוכות": "סוכות", "סוכות א'": "סוכות",
@@ -46,7 +50,7 @@ function todayISO(d) {
 }
 
 function resolveHolidayName(rawHebrew) {
-  const normalized = rawHebrew.replace(/״/g, '"').replace(/׳/g, "'").trim();
+  const normalized = rawHebrew.replace(/״/g, '"').replace(/׳/g, "'").replace(/^ראש השנה (\d{4}|תש.+)$/, 'ראש השנה').trim();
   return HOLIDAY_MAP[normalized] || null;
 }
 
@@ -63,14 +67,14 @@ export async function detectHoliday() {
   end.setDate(end.getDate() + 60);
   const endStr = todayISO(end);
 
-  const url = 'https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&min=on&mod=on&nx=off&mf=off&ss=off&c=off&s=off&i=on&geo=none'
+  const url = 'https://www.hebcal.com/hebcal?v=1&cfg=json&maj=on&min=on&mod=on&nx=on&mf=on&ss=on&c=off&s=off&i=on&geo=none'
     + `&start=${start}&end=${endStr}`;
 
   const res = await fetch(url);
   if (!res.ok) throw new Error('bad response');
   const json = await res.json();
 
-  const items = (json.items || []).filter((it) => it.category === 'holiday');
+  const items = (json.items || []).filter((it) => (it.category === 'holiday' || it.category === 'roshchodesh'));
   items.sort((a, b) => (a.date < b.date ? -1 : 1));
 
   for (const item of items) {
